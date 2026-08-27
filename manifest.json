@@ -1,0 +1,21 @@
+{
+  "name": "Duck Dodge",
+  "short_name": "DuckDodge",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#000000",
+  "theme_color": "#000000",
+  "description": "Dodge falling obstacles and collect corn in this fun duck game!",
+  "icons": [
+    {
+      "src": "https://raw.githubusercontent.com/twitter/twemoji/master/assets/72x72/1f986.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "https://raw.githubusercontent.com/twitter/twemoji/master/assets/72x72/1f986.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
