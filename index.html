@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Duck Dodge</title>
+    <script src="https://cdn.jsdelivr.net/npm/phaser@3.60.0/dist/phaser.min.js"></script>
+    <style>
+        body { margin: 0; background-color: #000; display: flex; justify-content: center; align-items: center; height: 100vh; overflow: hidden; }
+    </style>
+</head>
+<body>
+
+<script>
+    const config = {
+        type: Phaser.AUTO,
+        scale: {
+            mode: Phaser.Scale.FIT,
+            autoCenter: Phaser.Scale.CENTER_BOTH,
+            width: 360,
+            height: 640
+        },
+        physics: {
+            default: 'arcade',
+            arcade: { gravity: { y: 300 } }
+        },
+        scene: { preload, create, update }
+    };
+
+    let duck, score = 0, scoreText, crownHat;
+    const game = new Phaser.Game(config);
+
+    function preload() {
+        this.load.audio('collect', 'https://labs.phaser.io/assets/audio/SoundEffects/p-ping.mp3');
+        this.load.audio('lose', 'https://labs.phaser.io/assets/audio/SoundEffects/explosion.mp3');
+    }
+
+    function create() {
+        // Player Duck 🦆
+        duck = this.add.text(180, 550, '🦆', { fontSize: '48px' }).setOrigin(0.5);
+        this.physics.add.existing(duck);
+        duck.body.setAllowGravity(false);
+        duck.body.setCollideWorldBounds(true);
+
+        // Crown Hat 👑
+        crownHat = this.add.text(180, 520, '', { fontSize: '28px' }).setOrigin(0.5);
+
+        // Score 📊
+        scoreText = this.add.text(16, 16, 'Score: 0', { fontSize: '24px', fill: '#ffffff' });
+
+        // Falling Items 🌽 & Bread 🥖 Groups
+        this.cornGroup = this.physics.add.group();
+        this.breadGroup = this.physics.add.group();
+
+        // Spawn items every second ⏱️
+        this.time.addEvent({
+            delay: 1000,
+            callback: spawnItems,
+            callbackScope: this,
+            loop: true
+        });
+
+        // Collisions 💥
+        this.physics.add.overlap(duck, this.cornGroup, collectCorn, null, this);
+        this.physics.add.overlap(duck, this.breadGroup, hitBread, null, this);
+
+        // Touch Control 📱
+        this.input.on('pointermove', (pointer) => {
+            duck.x = pointer.x;
+        });
+    }
+
+    function update() {
+        // Keep crown attached to duck 👑
+        crownHat.x = duck.x;
+        crownHat.y = duck.y - 35;
+    }
+
+    function spawnItems() {
+        let x = Phaser.Math.Between(30, 330);
+        if (Math.random() > 0.4) {
+            let corn = this.add.text(x, 0, '🌽', { fontSize: '32px' }).setOrigin(0.5);
+            this.cornGroup.add(corn);
+            this.physics.add.existing(corn);
+        } else {
+            let bread = this.add.text(x, 0, '🥖', { fontSize: '32px' }).setOrigin(0.5);
+            this.breadGroup.add(bread);
+            this.physics.add.existing(bread);
+        }
+    }
+
+    function collectCorn(duck, corn) {
+        corn.destroy();
+        this.sound.play('collect');
+        score += 10;
+        scoreText.setText('Score: ' + score);
+        if (score >= 50) {
+            crownHat.setText('👑');
+        }
+    }
+
+    function hitBread(duck, bread) {
+        this.sound.play('lose');
+        this.physics.pause();
+        duck.setTint(0xff0000);
+        this.add.text(80, 280, 'GAME OVER!', { fontSize: '36px', fill: '#ff0000' });
+        this.add.text(100, 340, 'Tap to Restart', { fontSize: '20px', fill: '#ffffff' });
+
+        this.input.once('pointerdown', () => {
+            score = 0;
+            this.scene.restart();
+        });
+    }
+</script>
+
+</body>
+</html>
